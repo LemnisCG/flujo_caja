@@ -10,9 +10,13 @@ export class CashFlowController {
 
     hiddenRequest(res: IncomingMessage, req: ServerResponse) {
         try {
+            if (res.method === "GET" && res.url?.startsWith("/api/cash-flow")) {
+                console.log("Llegando datos")
+                this.findAllCashFlow(res,req)
+            }
             if (res.method === "POST" && res.url?.startsWith("/api/cash-flow")) {
                 this.createClashFlow(res,req)
-            }
+            }  
         } catch (error) {
             req.statusCode = 500;
             req.setHeader("Content-Type", "application/json");
@@ -38,5 +42,11 @@ export class CashFlowController {
                 console.error(err)
             }
         })
+    }
+
+    async findAllCashFlow(res: IncomingMessage, req: ServerResponse) {
+        const data = await this.cashFlowService.findAllCashFlow();
+        req.writeHead(200, {"content-type": "application/json"});
+        req.end(JSON.stringify({message: "Obteniendo datos", data}));
     }
 }
