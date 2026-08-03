@@ -12,27 +12,29 @@ export class CashFlowService {
 
     constructor(
         private readonly cashFlowEntity: Repository<ClashFlowEntity>
-    ) {}
+    ) { }
 
     // Calcular Saldo Total
     async calculateTotalBalance() {
+        const incomeCalculate = await this.cashFlowEntity
+            .createQueryBuilder("cash_flow")
+            .select("SUM(cash_flow.monto)", "sumIngreso")
+            .where("cash_flow.tipo = :tipo", { tipo: "Ingreso" })
+            .getRawOne();
 
-        let totalBalance = 0;
-        const incomeCalculate = await AppDataSource
-        .getRepository(ClashFlowEntity)
-        .createQueryBuilder("cash_flow")
-        .select("SUM(cash_flow.monto)", "sumIngreso")
-        .where("cash_flow.tipo = :tipo", { tipo: "Ingreso"})
-        .getRawMany()
+        const spentCalculate = await this.cashFlowEntity
+            .createQueryBuilder("cash_flow")
+            .select("SUM(cash_flow.monto)", "sumGasto")
+            .where("cash_flow.tipo = :tipo", { tipo: "Gasto" })
+            .getRawOne();
 
-        const spentCalculate = await AppDataSource
-        .getRepository(ClashFlowEntity)
-        .createQueryBuilder("cash_flow")
-        .select("SUM(cash_flow.monto)", "sumGasto")
-        .where("cash_flow.tipo = :tipo", { tipo: "Gasto" })
-        .getRawMany();
-        return totalBalance = incomeCalculate[0].sumIngreso - spentCalculate[0].sumGasto  
+        // Convertimos a Number y nos aseguramos de que si es null o undefined, sea 0
+        const totalIngresos = Number(incomeCalculate?.sumIngreso || 0);
+        const totalGastos = Number(spentCalculate?.sumGasto || 0);
+
+        return totalIngresos - totalGastos;
     }
+
 
     async createCashFlow(cashFlowDto: ICashFlowDto) {
         try {
@@ -47,17 +49,16 @@ export class CashFlowService {
             console.log(err)
         }
 
-    } 
- 
+    }
+
     async findAllCashFlow() {
-        const findAll = await AppDataSource
-        .getRepository(ClashFlowEntity)
-        .createQueryBuilder("cash_flow")
-        .orderBy("cash_flow.createdAt", "DESC")
-        .getMany()
+        const findAll = await this.cashFlowEntity
+            .createQueryBuilder("cash_flow")
+            .orderBy("cash_flow.createdAt", "DESC")
+            .getMany()
         const resultMonto = await this.calculateTotalBalance()
         return {
-            monto: resultMonto ,
+            monto: resultMonto,
             findAll
         }
     }
