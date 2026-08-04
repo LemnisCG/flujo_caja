@@ -44,11 +44,12 @@ export class CashFlowService {
             cashFlow.monto = cashFlowDto.monto
             cashFlow.description = cashFlowDto.description
 
-            await this.cashFlowEntity.save(cashFlow)
+            const response = await this.cashFlowEntity.save(cashFlow)
+            
+            return response
         } catch (err) {
             console.log(err)
         }
-
     }
 
     async findAllCashFlow() {

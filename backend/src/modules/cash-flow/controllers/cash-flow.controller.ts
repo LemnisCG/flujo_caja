@@ -32,10 +32,10 @@ export class CashFlowController {
             data += chunk
         })
 
-        res.on("end", () => {
+         res.on("end", async () => {
             try {
-                console.log(JSON.parse(data))
-                const cashFlow = data ? this.cashFlowService.createCashFlow(JSON.parse(data)) : {}
+                const cashFlow = data ? await this.cashFlowService.createCashFlow(JSON.parse(data)) : {}
+                console.log(cashFlow, "Obteniendo cash flow")
                 req.writeHead(200, {"Content-Type": "application/json"})
                 req.end(JSON.stringify({message: "Hola Mundo", cashFlow  }))
             } catch (err) {

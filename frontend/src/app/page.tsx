@@ -2,25 +2,30 @@
 
 import { useEffect, useState } from "react";
 
+enum ECashFlowType {
+  INGRESO = "Ingreso",
+  GASTO = "Gasto"
+}
+
 interface ICashFlow {
-  tipo: "Ingreso" | "Gasto";
+  tipo: ECashFlowType;
   monto: number;
   description: string;
 }
 interface ICashFlowResponse {
   id: string
   fecha: string;
-  tipo: "Ingreso" | "Gasto";
+  tipo: ECashFlowType;
   monto: number;
-  description: "string";
+  description: string;
 
 }
 
 export default function Home() {
   const [formValue, setFormValue] = useState<ICashFlow>({
-    tipo: "Ingreso",
+    tipo: ECashFlowType.INGRESO,
     monto: 0,
-    description: "a"
+    description: ""
   });
 
   const [cashFlow, setCashFlow] = useState<ICashFlowResponse[]>([])
@@ -34,14 +39,22 @@ export default function Home() {
       },
       body: JSON.stringify(formValue)
     })
+
+    const body = await response.json();
+
+    console.log(body, "body cash flow")
+    if (response.ok) {
+      setCashFlow((prev) => [body.cashFlow, ...prev])
+    }
+
   }
   
   useEffect(() => {
     const findAll = async () => {
       const response = await fetch("http://localhost:4000/api/cash-flow")
       const data = await response.json();
-      setCashFlow(data.data.findAll)
-      setTotalBalance(data.data.monto)
+      setCashFlow(data.data?.findAll ?? [])
+      setTotalBalance(data.data?.monto ?? 0)
       }
     findAll()
   }, [])
@@ -59,13 +72,16 @@ export default function Home() {
           <h2 className="text-xl font-bold ">Actividad Reciente</h2>
           <div className="flex flex-col p-2 space-y-2">
               {cashFlow.map((cf, idx) => {
-              
-                return <div key={idx} className="flex justify-between items-center">
+                
+                return <div key={cf.id} className="flex justify-between items-center">
                 <div>
                   <p className="font-semibold">{cf?.description}</p>
                   <p className="text-gray-500">{cf.fecha}</p>
                 </div>
-                <span className="text-green-500 font-semibold">${cf.monto}</span>
+                {cf.tipo === "Ingreso" 
+                  ? <span className="text-green-500 font-semibold">+${cf.monto}</span>
+                  : <span className="text-red-500 font-semibold">-${cf.monto}</span>
+                }
                 </div>
               } )}
               <div className="flex justify-between items-center">
@@ -78,29 +94,39 @@ export default function Home() {
           </div>
         </div>
       </section>
-      <form method="POST" className="flex flex-col p-8 bg-red-50" >
-          <label htmlFor="type">Tipo</label>
+      <form method="POST" className="flex flex-col p-6 rounded-xl shadow-lg shadow-gray-300 bg-white space-y-4" >
+        <div className="flex flex-col">
+          <label htmlFor="type" className="text-gray-500">Tipo</label>
           <select name="type" id="type"
             value={formValue?.tipo}
+            className="p-4 rounded-xl shadow-lg shadow-gray-300"
             onChange={(e) => {
               console.log(e.target.value)
-              setFormValue({...formValue, tipo: e.target.value })}
+              setFormValue({...formValue, tipo: e.target.value as ECashFlowType})}
             }
           >
             <option value="Ingreso">Ingreso</option>
             <option value="Gasto">Gasto</option>
           </select>
-
-          <label htmlFor="monto">Monto</label>
-          <input id="monto" name="monto" type="number" 
+        </div>
+        <div className="flex flex-col">
+          <label htmlFor="monto" className="text-gray-500">Monto</label>
+          <input value={formValue?.monto} className="p-4 rounded-xl shadow-lg shadow-gray-300" id="monto" name="monto" type="number" 
           onChange={(e) => setFormValue({...formValue, monto: Number(e.target.value)})}/>
-
-          <label htmlFor="description">Descripcion</label>
-          <input id="description" name="description" type="text" onChange={(e) => setFormValue({...formValue, description: e.target.value})}/>
-          <button onClick={(e) => {
-            e.preventDefault();
-            handleCreate();
-          }}>Enviar</button>
+        </div>
+        <div className="flex flex-col">
+          <label htmlFor="description" className="text-gray-500">Descripcion</label>
+          <input value={formValue?.description} className="p-4 rounded-xl shadow-lg shadow-gray-300" id="description" name="description" type="text" onChange={(e) => setFormValue({...formValue, description: e.target.value})}/>
+        </div>
+        <button 
+        onClick={(e) => {
+          e.preventDefault();
+          handleCreate();
+        }}
+        className="p-2 bg-blue-600 rounded-xl hover:bg-blue-500 cursor-pointer hover:scale-101 text-white"
+        >
+          Enviar
+        </button>
       
       </form>
     </main>
