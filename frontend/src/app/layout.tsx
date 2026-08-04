@@ -23,7 +23,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={`${geistSans.variable} ${geistMono.variable}`}>
+    <html lang="en" className={`${geistSans.variable} ${geistMono.variable} my-0 mx-auto max-w-3xl bg-[#f7f9fb]` }>
       <body>{children}</body>
     </html>
   );
