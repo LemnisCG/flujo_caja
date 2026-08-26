@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 
 enum ECashFlowType {
   INGRESO = "Ingreso",
@@ -21,6 +21,16 @@ interface ICashFlowResponse {
 
 }
 
+interface Cursor {
+  cursorId?: number;
+  cursorDate?: string;
+}
+
+interface Meta {
+  hasNextPage: boolean;
+  nextCursor?: Cursor | null;
+}
+
 export default function Home() {
   const [formValue, setFormValue] = useState<ICashFlow>({
     tipo: ECashFlowType.INGRESO,
@@ -29,36 +39,50 @@ export default function Home() {
   });
 
   const [cashFlow, setCashFlow] = useState<ICashFlowResponse[]>([])
-  const [totalBalance, setTotalBalance] = useState<number>();
+  const [totalBalance, setTotalBalance] = useState<number>(0);
+  const [cursor, setCursor] = useState<Cursor | null>(null);
+  const [nextCursor, setNextCursor] = useState<Cursor | null>(null);
 
+  useEffect(() => {
+    const fetchCashFlow = async () => {
+      const url = new URL("http://localhost:4000/api/cash-flow");
+
+      if (cursor?.cursorId != null && cursor?.cursorDate) {
+        url.searchParams.append("cursorId", String(cursor.cursorId));
+        url.searchParams.append("cursorDate", cursor.cursorDate);
+        url.searchParams.append("limit", String(10));
+      }
+      const response = await fetch(url);
+      const data = await response.json();
+      const meta: Meta = data?.data?.meta ?? { hasNextPage: false, nextCursor: null };
+
+      setCashFlow(data?.data?.data ?? []);
+      setTotalBalance(data?.data?.saldoTotal ?? 0);
+      setNextCursor(meta.nextCursor ?? null);
+
+    };
+
+    fetchCashFlow()
+  }, [cursor]); 
+
+  
   const handleCreate = async () => {
     const response = await fetch("http://localhost:4000/api/cash-flow", {
       method: "POST",
       headers: {
-      'Content-Type': 'application/json'
+        'Content-Type': 'application/json'
       },
       body: JSON.stringify(formValue)
     })
 
     const body = await response.json();
 
-    console.log(body, "body cash flow")
     if (response.ok) {
       setCashFlow((prev) => [body.cashFlow, ...prev])
     }
 
   }
-  
-  useEffect(() => {
-    const findAll = async () => {
-      const response = await fetch("http://localhost:4000/api/cash-flow")
-      const data = await response.json();
-      setCashFlow(data.data?.findAll ?? [])
-      setTotalBalance(data.data?.monto ?? 0)
-      }
-    findAll()
-  }, [])
-  console.log(cashFlow)
+
   return (
     <main className="flex flex-col space-y-4 p-5">
       <section className="">
@@ -71,26 +95,28 @@ export default function Home() {
         <div className="p-6 rounded-xl shadow-lg shadow-gray-300 bg-white space-y-4">
           <h2 className="text-xl font-bold ">Actividad Reciente</h2>
           <div className="flex flex-col p-2 space-y-2">
-              {cashFlow.map((cf, idx) => {
-                
-                return <div key={cf.id} className="flex justify-between items-center">
+            {cashFlow.map((cf, idx) => {
+
+              return <div key={cf.id} className="flex justify-between items-center">
                 <div>
                   <p className="font-semibold">{cf?.description}</p>
                   <p className="text-gray-500">{cf.fecha}</p>
                 </div>
-                {cf.tipo === "Ingreso" 
+                {cf.tipo === "Ingreso"
                   ? <span className="text-green-500 font-semibold">+${cf.monto}</span>
                   : <span className="text-red-500 font-semibold">-${cf.monto}</span>
                 }
-                </div>
-              } )}
-              <div className="flex justify-between items-center">
-                <div>
-                  <p className="font-semibold">Mercado Franklin</p>
-                  <p className="text-gray-500">Lunes, 16 del 2026</p>
-                </div>
-                <span className="text-red-500 font-semibold">-$200.500</span>
               </div>
+            })}
+            {nextCursor && (
+              <button
+                type="button"
+                onClick={() => setCursor(nextCursor)}
+                className="mt-4 self-end rounded-xl bg-blue-600 px-4 py-2 text-white hover:bg-blue-500"
+              >
+                Siguiente
+              </button>
+            )}
           </div>
         </div>
       </section>
@@ -102,7 +128,8 @@ export default function Home() {
             className="p-4 rounded-xl shadow-lg shadow-gray-300"
             onChange={(e) => {
               console.log(e.target.value)
-              setFormValue({...formValue, tipo: e.target.value as ECashFlowType})}
+              setFormValue({ ...formValue, tipo: e.target.value as ECashFlowType })
+            }
             }
           >
             <option value="Ingreso">Ingreso</option>
@@ -111,23 +138,23 @@ export default function Home() {
         </div>
         <div className="flex flex-col">
           <label htmlFor="monto" className="text-gray-500">Monto</label>
-          <input value={formValue?.monto} className="p-4 rounded-xl shadow-lg shadow-gray-300" id="monto" name="monto" type="number" 
-          onChange={(e) => setFormValue({...formValue, monto: Number(e.target.value)})}/>
+          <input value={formValue?.monto} className="p-4 rounded-xl shadow-lg shadow-gray-300" id="monto" name="monto" type="number"
+            onChange={(e) => setFormValue({ ...formValue, monto: Number(e.target.value) })} />
         </div>
         <div className="flex flex-col">
           <label htmlFor="description" className="text-gray-500">Descripcion</label>
-          <input value={formValue?.description} className="p-4 rounded-xl shadow-lg shadow-gray-300" id="description" name="description" type="text" onChange={(e) => setFormValue({...formValue, description: e.target.value})}/>
+          <input value={formValue?.description} className="p-4 rounded-xl shadow-lg shadow-gray-300" id="description" name="description" type="text" onChange={(e) => setFormValue({ ...formValue, description: e.target.value })} />
         </div>
-        <button 
-        onClick={(e) => {
-          e.preventDefault();
-          handleCreate();
-        }}
-        className="p-2 bg-blue-600 rounded-xl hover:bg-blue-500 cursor-pointer hover:scale-101 text-white"
+        <button
+          onClick={(e) => {
+            e.preventDefault();
+            handleCreate();
+          }}
+          className="p-2 bg-blue-600 rounded-xl hover:bg-blue-500 cursor-pointer hover:scale-101 text-white"
         >
           Enviar
         </button>
-      
+
       </form>
     </main>
   );

@@ -45,23 +45,56 @@ export class CashFlowService {
             cashFlow.description = cashFlowDto.description
 
             const response = await this.cashFlowEntity.save(cashFlow)
-            
+
             return response
         } catch (err) {
             console.log(err)
         }
     }
 
-    async findAllCashFlow() {
-        const findAll = await this.cashFlowEntity
+    async findAllCashFlow(
+        cursorId?: number,
+        cursorDate?: Date,
+        limit: number = 10
+    ) {
+        const query = this.cashFlowEntity
             .createQueryBuilder("cash_flow")
-            .orderBy("cash_flow.createdAt", "DESC")
-            .getMany()
-        const resultMonto = await this.calculateTotalBalance()
-        return {
-            monto: resultMonto,
-            findAll
+
+
+        if (cursorId && cursorDate) {
+            query.where(
+                '(cash_flow.id, cash_flow."createdAt") < (:cursorId, :cursorDate)',
+                { cursorId, cursorDate }
+            );
         }
+
+        // Traemos un registro extra (limit + 1) para saber si hay una página siguiente
+        const items = await query
+            .orderBy("cash_flow.id", "DESC")
+            .addOrderBy('cash_flow."createdAt"', "DESC")
+            .take(limit + 1)
+            .getMany();
+
+        const hasNextPage = items.length > limit;
+        const data = hasNextPage ? items.slice(0, limit) : items; // Quitamos el extra
+
+        // Extraemos el último elemento para armar el cursor del frontend
+        const lastItem = data[data.length - 1];
+
+        // Calculamos el saldo total
+        const saldoTotal = await this.calculateTotalBalance();
+
+        return {
+            data: data,
+            saldoTotal,
+            meta: {
+                hasNextPage,
+                nextCursor: hasNextPage ? {
+                    cursorId: lastItem.id,
+                    cursorDate: lastItem.createdAt
+                } : null
+            }
+        };
     }
 
 
