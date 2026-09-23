@@ -1,6 +1,5 @@
 import { Repository } from "typeorm";
-import { ClashFlowEntity, ClashFlowType } from "../entities/clash-flow.entity";
-import { AppDataSource } from "../../../database/data-source";
+import { ClashFlowEntity, ClashFlowType } from "../entities/clash-flow.entity.js";
 
 interface ICashFlowDto {
     tipo: ClashFlowType;

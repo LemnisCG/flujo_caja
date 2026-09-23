@@ -1,9 +1,9 @@
 import "reflect-metadata";
-import http, { type IncomingMessage, type ServerResponse } from "http";
-import { CashFlowController } from "./modules/cash-flow/controllers/cash-flow.controller";
-import { AppDataSource } from "./database/data-source";
-import { CashFlowService } from "./modules/cash-flow/services/cash-flow.service";
-import { ClashFlowEntity } from "./modules/cash-flow/entities/clash-flow.entity";
+import http, { type IncomingMessage, type ServerResponse } from "node:http";
+import { CashFlowController } from "./modules/cash-flow/controllers/cash-flow.controller.js";
+import { AppDataSource } from "./database/data-source.js";
+import { CashFlowService } from "./modules/cash-flow/services/cash-flow.service.js";
+import { ClashFlowEntity } from "./modules/cash-flow/entities/clash-flow.entity.js";
 
 async function bootstrap() {
     try {

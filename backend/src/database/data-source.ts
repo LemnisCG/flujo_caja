@@ -1,14 +1,15 @@
 import "reflect-metadata";
+import "dotenv/config";
 import { DataSource } from "typeorm";
-import { ClashFlowEntity } from "../modules/cash-flow/entities/clash-flow.entity";
+import { ClashFlowEntity } from "../modules/cash-flow/entities/clash-flow.entity.js";
 
 export const AppDataSource = new DataSource({
     type: "postgres",
-    host: "172.24.100.83",
-    port: 5432,
-    username: "postgres",
-    password: "admin",
-    database: "cash_flow",
+    host: process.env.DB_HOST ?? "localhost",
+    port: Number(process.env.DB_PORT ?? 5432),
+    username: process.env.DB_USER ?? "postgres",
+    password: process.env.DB_PASS ?? "postgres",
+    database: process.env.DB_NAME ?? "flujo_caja",
     entities: [ClashFlowEntity],
     synchronize: true,
     logging: true,

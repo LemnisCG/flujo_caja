@@ -1,5 +1,5 @@
-import type { IncomingMessage, ServerResponse } from "http";
-import { CashFlowService } from "../services/cash-flow.service";
+import type { IncomingMessage, ServerResponse } from "node:http";
+import { CashFlowService } from "../services/cash-flow.service.js";
 
 // Se encargara de manejar las solicitudes HTTP(GET,POST,PUT,PATCH,DELETE)
 
