@@ -8,10 +8,9 @@ import { ClashFlowEntity } from "./modules/cash-flow/entities/clash-flow.entity.
 async function bootstrap() {
     try {
         await AppDataSource.initialize();
-        await AppDataSource.synchronize();
-        console.log("conectado correctamente");
+        console.log("Conectado correctamente a la base de datos");
     } catch (err) {
-        console.error("Error al conectar o sincronizar la base de datos:", err);
+        console.error("Error al conectar la base de datos:", err);
         process.exit(1);
     }
     const cashFlowEntity = AppDataSource.getRepository(ClashFlowEntity)

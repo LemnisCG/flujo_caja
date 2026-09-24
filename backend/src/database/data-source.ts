@@ -11,6 +11,9 @@ export const AppDataSource = new DataSource({
     password: process.env.DB_PASS ?? "postgres",
     database: process.env.DB_NAME ?? "flujo_caja",
     entities: [ClashFlowEntity],
-    synchronize: true,
+    migrations: ["src/database/migrations/**/*.ts"],
+    migrationsTableName: "migrations",
+    synchronize: false,
+    migrationsRun: false,
     logging: true,
 });
