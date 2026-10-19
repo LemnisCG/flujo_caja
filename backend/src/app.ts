@@ -3,7 +3,7 @@ import http, { type IncomingMessage, type ServerResponse } from "node:http";
 import { CashFlowController } from "./modules/cash-flow/controllers/cash-flow.controller.js";
 import { AppDataSource } from "./database/data-source.js";
 import { CashFlowService } from "./modules/cash-flow/services/cash-flow.service.js";
-import { ClashFlowEntity } from "./modules/cash-flow/entities/clash-flow.entity.js";
+import { CashFlowEntity } from "./modules/cash-flow/entities/clash-flow.entity.js";
 import { UsuarioController } from "./modules/usuario/controllers/usuario.controller.js";
 import { UsuarioServices } from "./modules/usuario/services/usuario.services.js";
 import { UsuarioEntity } from "./modules/usuario/enitities/usuario.entity.js";
@@ -16,7 +16,7 @@ async function bootstrap() {
         console.error("Error al conectar la base de datos:", err);
         process.exit(1);
     }
-    const cashFlowEntity = AppDataSource.getRepository(ClashFlowEntity)
+    const cashFlowEntity = AppDataSource.getRepository(CashFlowEntity)
     const cashFlowService = new CashFlowService(cashFlowEntity)
     const cashFlowController = new CashFlowController(cashFlowService)
     const usuarioRepository = AppDataSource.getRepository(UsuarioEntity)

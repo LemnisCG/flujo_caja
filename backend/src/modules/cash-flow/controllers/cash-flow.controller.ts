@@ -9,10 +9,10 @@ export class CashFlowController {
 
     async hiddenRequest(req: IncomingMessage, res: ServerResponse) {
         try {
-            if (req.method === "GET" && req.url?.startsWith("/api/cash-flow")) {
+            if (req.method === "GET" && req.url?.startsWith("/api/v1/cashflow")) {
                 return await this.findAllCashFlow(req, res)
             }
-            if (req.method === "POST" && req.url?.startsWith("/api/cash-flow")) {
+            if (req.method === "POST" && req.url?.startsWith("/api/v1/cashflow")) {
                 return await this.createCashFlow(req, res)
             }
         } catch (error) {

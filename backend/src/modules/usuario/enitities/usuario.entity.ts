@@ -1,4 +1,6 @@
-import { Column, CreateDateColumn, Entity, Index, PrimaryGeneratedColumn, UpdateDateColumn } from "typeorm";
+import { Column, CreateDateColumn, Entity, Index, OneToMany, PrimaryGeneratedColumn, UpdateDateColumn } from "typeorm";
+import { CashFlowService } from "../../cash-flow/services/cash-flow.service.js";
+import { CashFlowEntity } from "../../cash-flow/entities/clash-flow.entity.js";
 
 @Entity("usuario")
 export class UsuarioEntity {
@@ -16,6 +18,9 @@ export class UsuarioEntity {
 
     @Column("varchar", {length: 255})
     contraseña: string;
+
+    @OneToMany(() => CashFlowEntity, (cashFlow) => cashFlow.usuario)
+    cashFlow: CashFlowEntity[];
 
     @CreateDateColumn({ type: "timestamptz" })
     createdAt: string;
