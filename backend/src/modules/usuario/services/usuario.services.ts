@@ -2,7 +2,7 @@ import { Repository } from "typeorm";
 import { UsuarioEntity } from "../enitities/usuario.entity.js";
 import { hashPassword, verifyPassword } from "../../../common/utils/password.util.js";
 import { CreateUsuarioDto } from "../dtos/create-usuario.dto.js";
-import { ConflictError } from "../../../common/utils/validationError.util.js";
+import { ConflictError, NotFoundError } from "../../../common/utils/validationError.util.js";
 
 export class UsuarioServices {
     
@@ -30,19 +30,24 @@ export class UsuarioServices {
 
     }
 
-    async login(data: any) {
+    async login(data: any): Promise<boolean> {
+        console.log(new Error())
         const { email, contrasena } = data;
-        try {
-            const exitUsuario = await this.usuarioRepository.findOneBy({
-                email: email
-            });
-            if (exitUsuario) {
-                const verificandoPassword = await verifyPassword(exitUsuario.contraseña, contrasena);
-                return verificandoPassword
-            }
-            return 
-        } catch {
+        const exitUsuario = await this.usuarioRepository.findOneBy({
+            email: email
+        });
 
-        }
+       if (!exitUsuario) {
+            throw new NotFoundError("Email o Contraseña incorrectas");
+       } 
+       
+       const verificandoPassword = await verifyPassword(exitUsuario.contraseña, contrasena);
+       
+       if (!verificandoPassword) {
+            throw new NotFoundError("Email o Contraseña incorrectas");
+       }
+
+       
+       return verificandoPassword
     }
 }

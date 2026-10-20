@@ -67,16 +67,41 @@ export class UsuarioController {
     }
 
     async login(req: IncomingMessage, res: ServerResponse) {
-        let data = "";
+        let data: string = "";
          req.setEncoding("utf-8");
          req.on("data", chunk => {
             data += chunk;
          })
 
          req.on("end", async () => {
-            const usuario = await this.usuarioServices.login(JSON.parse(data));
-            res.writeHead(200, { "Content-Type": "application/json" })
-            res.end(JSON.stringify({ message: "Usuario encontrado exitosamente"}))
+            
+            try {
+                const body: unknown = JSON.parse(data);
+                console.log(body, "Body antes de usar el Tipo Generico Record");
+
+                if (typeof body !== "object" || body === null || Array.isArray(body)) {
+                    throw new ValidationError("El cuerpo de la solicitud debe ser un objeto JSON");
+                }
+    
+                const userData = body as Record<string, unknown>;
+                console.log(userData, "Despues de definir a body como Record");
+                await this.usuarioServices.login(userData);
+                
+                res.writeHead(200, { "Content-Type": "application/json" })
+                res.end(JSON.stringify({ message: "Usuario encontrado exitosamente"}))
+            } catch(error) {
+                if (error instanceof HttpError) {
+                    this.sendError(res, error.statusCode, error.message);
+                    return;
+                }
+
+                if (error instanceof SyntaxError) {
+                    this.sendError(res, 400, "El cuerpo de la solicitud debe ser JSON válido");
+                    return;
+                }
+
+                this.sendError(res, 500, "Error interno al registrar usuario");
+            }
          })
     }
 }
