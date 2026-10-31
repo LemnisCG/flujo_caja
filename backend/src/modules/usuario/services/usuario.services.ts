@@ -1,8 +1,8 @@
 import { Repository } from "typeorm";
-import { UsuarioEntity } from "../enitities/usuario.entity.js";
+import { UsuarioEntity } from "../entities/usuario.entity.js";
 import { hashPassword, verifyPassword } from "../../../common/utils/password.util.js";
 import { CreateUsuarioDto } from "../dtos/create-usuario.dto.js";
-import { ConflictError, NotFoundError } from "../../../common/utils/validationError.util.js";
+import { AuthError, ConflictError, NotFoundError } from "../../../common/utils/validationError.util.js";
 
 export class UsuarioServices {
     
@@ -24,7 +24,7 @@ export class UsuarioServices {
         newUsuario.nombre = dto.getNombre();
         newUsuario.apellido = dto.getApellido();
         newUsuario.email = dto.getEmail();
-        newUsuario.contraseña = await hashPassword(dto.getPassword());
+        newUsuario.password = await hashPassword(dto.getPassword());
         
         return await this.usuarioRepository.save(newUsuario);
 
@@ -38,16 +38,16 @@ export class UsuarioServices {
         });
 
        if (!exitUsuario) {
-            throw new NotFoundError("Email o Contraseña incorrectas");
+            throw new AuthError("Email o Contraseña incorrectas");
        } 
        
-       const verificandoPassword = await verifyPassword(exitUsuario.contraseña, contrasena);
+    const verificandoPassword = await verifyPassword(exitUsuario.password, contrasena);
        
        if (!verificandoPassword) {
-            throw new NotFoundError("Email o Contraseña incorrectas");
+            throw new AuthError("Email o Contraseña incorrectas");
        }
 
-       
+
        return verificandoPassword
     }
 }

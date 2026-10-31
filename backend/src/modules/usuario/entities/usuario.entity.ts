@@ -1,6 +1,6 @@
-import { Column, CreateDateColumn, Entity, Index, OneToMany, PrimaryGeneratedColumn, UpdateDateColumn } from "typeorm";
-import { CashFlowService } from "../../cash-flow/services/cash-flow.service.js";
+import { Column, CreateDateColumn, Entity, JoinColumn, ManyToOne, OneToMany, PrimaryGeneratedColumn, UpdateDateColumn } from "typeorm";
 import { CashFlowEntity } from "../../cash-flow/entities/clash-flow.entity.js";
+import { CashFlowFamilyEntity } from "../../cash-flow-family/entities/cash-flow-family.entity.js";
 
 @Entity("usuario")
 export class UsuarioEntity {
@@ -17,14 +17,20 @@ export class UsuarioEntity {
     email: string;
 
     @Column("varchar", {length: 255})
-    contraseña: string;
+    password: string;
 
     @OneToMany(() => CashFlowEntity, (cashFlow) => cashFlow.usuario)
     cashFlow: CashFlowEntity[];
 
+    @ManyToOne(() => CashFlowFamilyEntity, (family) => family.usuario, {
+        nullable: true,
+    })
+    @JoinColumn({name: "cashFlowFamilyId"})
+    cashFlowFamily: CashFlowFamilyEntity | null;
+
     @CreateDateColumn({ type: "timestamptz" })
-    createdAt: string;
+    createdAt: Date;
 
     @UpdateDateColumn({ type: "timestamptz" })
-    updateAt: string;
+    updatedAt: Date;
 }

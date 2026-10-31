@@ -23,7 +23,14 @@ export class ConflictError extends HttpError {
 
 export class NotFoundError extends HttpError {
     constructor(message: string) {
-        super(401, message);
+        super(404, message);
         this.name = "NotFoundError";
+    }
+}
+
+export class AuthError extends HttpError {
+    constructor(message: string) {
+        super(401, message);
+        this.name = "AuthError";
     }
 }

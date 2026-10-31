@@ -1,9 +1,9 @@
 import { Repository } from "typeorm";
-import { CashFlowEntity, ClashFlowType } from "../entities/clash-flow.entity.js";
-import { UsuarioEntity } from "../../usuario/enitities/usuario.entity.js";
+import { CashFlowEntity, CashFlowType } from "../entities/clash-flow.entity.js";
+import { UsuarioEntity } from "../../usuario/entities/usuario.entity.js";
 
 interface ICashFlowDto {
-    tipo: ClashFlowType;
+    tipo: CashFlowType;
     monto: number;
     description: string;
     usuarioId: UsuarioEntity;

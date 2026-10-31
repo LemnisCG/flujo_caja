@@ -6,7 +6,9 @@ import { CashFlowService } from "./modules/cash-flow/services/cash-flow.service.
 import { CashFlowEntity } from "./modules/cash-flow/entities/clash-flow.entity.js";
 import { UsuarioController } from "./modules/usuario/controllers/usuario.controller.js";
 import { UsuarioServices } from "./modules/usuario/services/usuario.services.js";
-import { UsuarioEntity } from "./modules/usuario/enitities/usuario.entity.js";
+import { UsuarioEntity } from "./modules/usuario/entities/usuario.entity.js";
+import { CashFlowFamilyService } from "./modules/cash-flow-family/services/cash-flow-family.service.js";
+import { CashFlowFamilyController } from "./modules/cash-flow-family/controllers/cash-flow-family.controller.js";
 
 async function bootstrap() {
     try {
@@ -22,7 +24,8 @@ async function bootstrap() {
     const usuarioRepository = AppDataSource.getRepository(UsuarioEntity)
     const usuarioServices = new UsuarioServices(usuarioRepository);
     const usuarioController = new UsuarioController(usuarioServices);
-
+    const cashFlowFamilyService = new CashFlowFamilyService(AppDataSource);
+    const cashFlowFamilyController = new CashFlowFamilyController(cashFlowFamilyService);
     const server = http.createServer((req: IncomingMessage, res: ServerResponse) => {
         const origin = req.headers.origin;
         const allowedOrigin = origin && origin.startsWith("http://localhost") ? origin : "http://localhost:3000";
@@ -42,6 +45,7 @@ async function bootstrap() {
         console.log("Enviando solicitud tipo: ", req.method)
         cashFlowController.hiddenRequest(req,res);
         usuarioController.handleRequest(req,res);
+        cashFlowFamilyController.handleRequest(req,res);
         
     })
 

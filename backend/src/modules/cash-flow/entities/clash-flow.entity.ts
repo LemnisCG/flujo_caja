@@ -1,7 +1,7 @@
 import { PrimaryGeneratedColumn, Column, Entity, CreateDateColumn, UpdateDateColumn, ManyToOne, JoinColumn } from "typeorm";
-import { UsuarioEntity } from "../../usuario/enitities/usuario.entity.js";
+import { UsuarioEntity } from "../../usuario/entities/usuario.entity.js";
 
-export enum ClashFlowType {
+export enum CashFlowType {
     INGRESO = "Ingreso",
     GASTO = "Gasto"
 }
@@ -14,8 +14,8 @@ export class CashFlowEntity {
     @Column("date")
     fecha: Date;
 
-    @Column({type: "enum", enum: ClashFlowType})
-    tipo: ClashFlowType;
+    @Column({type: "enum", enum: CashFlowType})
+    tipo: CashFlowType;
 
     @Column("int")
     monto: number;
@@ -33,5 +33,5 @@ export class CashFlowEntity {
     createdAt: Date;
 
     @UpdateDateColumn()
-    updateAt: Date;
+    updatedAt: Date;
 }
