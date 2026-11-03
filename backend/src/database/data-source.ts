@@ -1,7 +1,9 @@
 import "reflect-metadata";
 import "dotenv/config";
 import { DataSource } from "typeorm";
-import { ClashFlowEntity } from "../modules/cash-flow/entities/clash-flow.entity.js";
+import { CashFlowEntity } from "../modules/cash-flow/entities/clash-flow.entity.js";
+import { UsuarioEntity } from "../modules/usuario/entities/usuario.entity.js";
+import { CashFlowFamilyEntity } from "../modules/cash-flow-family/entities/cash-flow-family.entity.js";
 
 export const AppDataSource = new DataSource({
     type: "postgres",
@@ -10,7 +12,7 @@ export const AppDataSource = new DataSource({
     username: process.env.DB_USER ?? "postgres",
     password: process.env.DB_PASS ?? "postgres",
     database: process.env.DB_NAME ?? "flujo_caja",
-    entities: [ClashFlowEntity],
+    entities: [CashFlowEntity, UsuarioEntity, CashFlowFamilyEntity],
     migrations: ["src/database/migrations/**/*.ts"],
     migrationsTableName: "migrations",
     synchronize: false,

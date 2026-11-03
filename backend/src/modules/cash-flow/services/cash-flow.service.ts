@@ -1,16 +1,18 @@
 import { Repository } from "typeorm";
-import { ClashFlowEntity, ClashFlowType } from "../entities/clash-flow.entity.js";
+import { CashFlowEntity, CashFlowType } from "../entities/clash-flow.entity.js";
+import { UsuarioEntity } from "../../usuario/entities/usuario.entity.js";
 
 interface ICashFlowDto {
-    tipo: ClashFlowType;
+    tipo: CashFlowType;
     monto: number;
     description: string;
+    usuarioId: UsuarioEntity;
 }
 
 export class CashFlowService {
 
     constructor(
-        private readonly cashFlowEntity: Repository<ClashFlowEntity>
+        private readonly cashFlowEntity: Repository<CashFlowEntity>
     ) { }
 
     // Calcular Saldo Total
@@ -37,11 +39,12 @@ export class CashFlowService {
 
     async createCashFlow(cashFlowDto: ICashFlowDto) {
         try {
-            const cashFlow = new ClashFlowEntity();
+            const cashFlow = new CashFlowEntity();
             cashFlow.fecha = new Date()
             cashFlow.tipo = cashFlowDto.tipo
             cashFlow.monto = cashFlowDto.monto
             cashFlow.description = cashFlowDto.description
+            cashFlow.usuario = cashFlowDto.usuarioId
 
             const response = await this.cashFlowEntity.save(cashFlow)
 

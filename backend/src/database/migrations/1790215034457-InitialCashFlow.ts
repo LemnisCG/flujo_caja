@@ -1,4 +1,4 @@
-import { MigrationInterface, QueryRunner } from "typeorm";
+import type { MigrationInterface, QueryRunner } from "typeorm";
 
 export class InitialCashFlow1790215034457 implements MigrationInterface {
     name = 'InitialCashFlow1790215034457'
